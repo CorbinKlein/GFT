@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Middle Mile Daily Report</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #5b6975;
+      --accent: #1f5f4a;
+      --accent-2: #2d7a60;
+      --border: #d7dee4;
+      --danger: #a94442;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--accent), #163f32);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      height: 32px;
+      width: auto;
+    }
+
+    
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button, .file-label {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button.secondary, .file-label.secondary {
+      background: white;
+      color: var(--accent);
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    button.ghost {
+      background: #eef3f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button:hover, .file-label:hover { transform: translateY(-1px); }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      background: white;
+      color: var(--text);
+    }
+
+    textarea { min-height: 110px; resize: vertical; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      grid-column: span 12;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.1rem;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .field {
+      grid-column: span 12;
+    }
+
+    .field.half { grid-column: span 6; }
+    .field.third { grid-column: span 4; }
+    .field.quarter { grid-column: span 3; }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfcfd;
+    }
+
+    .check input { width: auto; }
+
+    .weather-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafb;
+      border: 1px solid var(--border);
+    }
+
+    .stat .k {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat .v {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .photo {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .photo img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo .name {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .error { color: var(--danger); }
+
+    .report-preview {
+      white-space: pre-wrap;
+      background: #fcfdfd;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    input[type="file"] { display: none; }
+
+    @media (max-width: 800px) {
+      .field.half, .field.third, .field.quarter { grid-column: span 12; }
+      .wrap { padding: 14px; }
+      .hero { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1><img src="GFT_logo_BLACK_RGB.png" class="logo"> Middle Mile Daily Report</h1>
+      
+      <div class="actions">
+        <button type="button" id="getLocationBtn">Get Location + Weather</button>
+        <button type="button" class="secondary" id="saveLocalBtn">Save Draft</button>
+        <button type="button" class="secondary" id="loadLocalBtn">Load Draft</button>
+        <button type="button" class="secondary" id="clearBtn">Clear Form</button>
+      </div>
+      <div class="status" id="statusMsg">Ready.</div>
+    </div>
+
+    <form id="reportForm" class="grid">
+      <section class="card">
+        <h2>Basic Information</h2>
+        <div class="field-grid">
+          <div class="field quarter">
+            <label for="reportDate">Date</label>
+            <input type="date" id="reportDate" />
+          </div>
+          <div class="field quarter">
+            <label for="inspector">Inspector</label>
+            <input type="text" id="inspector" placeholder="Your name" />
+          </div>
+          <div class="field quarter">
+            <label for="segment">Segment</label>
+            <select id="segment">
+              <option>D1</option>
+              <option>D2</option>
+              <option>D3</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field quarter">
+            <label for="projectName">Project</label>
+            <input type="text" id="projectName" value="Middle Mile" />
+          </div>
+          <div class="field half">
+            <label for="workLimits">Work Limits / Stations / Location</label>
+            <input type="text" id="workLimits" placeholder="Sta. 105+00 to 112+50, south side of roadway" />
+          </div>
+          <div class="field half">
+            <label for="crew">Contractor Crew / Subs</label>
+            <input type="text" id="crew" placeholder="Prime, subcontractors, foreman, labor count" />
+          </div>
+          <div class="field half">
+            <label for="equipment">Equipment on Site</label>
+            <input type="text" id="equipment" placeholder="Bore rig, vac truck, excavator, pickups" />
+          </div>
+          <div class="field quarter">
+            <label for="lat">Latitude</label>
+            <input type="text" id="lat" readonly />
+          </div>
+          <div class="field quarter">
+            <label for="lon">Longitude</label>
+            <input type="text" id="lon" readonly />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Weather</h2>
+        <div class="weather-box">
+          <div class="stat">
+            <div class="k">Conditions</div>
+            <div class="v" id="weatherSummary">Not loaded</div>
+          </div>
+          <div class="stat">
+            <div class="k">Temperature</div>
+            <div class="v" id="weatherTemp">--</div>
+          </div>
+          <div class="stat">
+            <div class="k">Wind</div>
+            <div class="v" id="weatherWind">--</div>
+          </div>
+          <div class="stat">
+            <div class="k">Observed Time</div>
+            <div class="v" id="weatherTime">--</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Work Performed</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="workPerformed">Daily Work Summary</label>
+            <textarea id="workPerformed" placeholder="Document exactly what was installed, exposed, adjusted, crossed, or restored."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Quantities Installed</h2>
+        <div class="field-grid">
+          <div class="field quarter">
+            <label for="conduitLF">Conduit (LF)</label>
+            <input type="number" id="conduitLF" min="0" step="1" />
+          </div>
+          <div class="field quarter">
+            <label for="boreLF">Directional Bore (LF)</label>
+            <input type="number" id="boreLF" min="0" step="1" />
+          </div>
+          <div class="field quarter">
+            <label for="handholesEA">Handholes / Vaults (EA)</label>
+            <input type="number" id="handholesEA" min="0" step="1" />
+          </div>
+          <div class="field quarter">
+            <label for="restorationSY">Restoration (SY)</label>
+            <input type="number" id="restorationSY" min="0" step="1" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Inspections</h2>
+        <div class="check-grid">
+          <label class="check"><input type="checkbox" id="inspBore" /> Bore operations inspected</label>
+          <label class="check"><input type="checkbox" id="inspTrench" /> Trenching inspected</label>
+          <label class="check"><input type="checkbox" id="inspConduit" /> Conduit inspected</label>
+          <label class="check"><input type="checkbox" id="inspStructures" /> Structures inspected</label>
+          <label class="check"><input type="checkbox" id="inspRestoration" /> Restoration inspected</label>
+          <label class="check"><input type="checkbox" id="inspTraffic" /> Traffic control checked</label>
+        </div>
+        <div class="field-grid" style="margin-top:14px;">
+          <div class="field">
+            <label for="inspectionNotes">Inspection Notes</label>
+            <textarea id="inspectionNotes" placeholder="Depths verified, offsets checked, issues observed, corrective action, etc."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Utilities, Safety, and Issues</h2>
+        <div class="field-grid">
+          <div class="field third">
+            <label for="utilitiesConflicts">Utilities / Conflicts</label>
+            <textarea id="utilitiesConflicts" placeholder="Conflicts, exposures, utility owner contact, reroutes, unexpected depth."></textarea>
+          </div>
+          <div class="field third">
+            <label for="safetyTraffic">Safety / Traffic Control</label>
+            <textarea id="safetyTraffic" placeholder="Traffic control condition, PPE, incidents, deficiencies."></textarea>
+          </div>
+          <div class="field third">
+            <label for="issuesNotes">Issues / Notes</label>
+            <textarea id="issuesNotes" placeholder="Delays, conversations, weather impacts, direction given, contractor concerns."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Photos</h2>
+        <div class="actions">
+          <label class="file-label secondary" for="photoInput">Add Photos</label>
+          <input id="photoInput" type="file" accept="image/*" multiple />
+        </div>
+        <div class="photos" id="photoPreview"></div>
+      </section>
+
+      <section class="card">
+        <h2>Export / Preview</h2>
+        <div class="footer-actions">
+          <button type="button" id="previewBtn" class="ghost">Build Report Preview</button>
+          <button type="button" id="jsonBtn">Download JSON</button>
+          <button type="button" id="txtBtn" class="secondary">Download Text Report</button>
+          <button type="button" id="printBtn" class="secondary">Print / Save as PDF</button>
+        </div>
+        <div class="status" id="validationMsg"></div>
+        <div class="report-preview" id="previewBox">No preview yet.</div>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    const ids = [
+      'reportDate','inspector','segment','projectName','workLimits','crew','equipment','lat','lon','workPerformed',
+      'conduitLF','boreLF','handholesEA','restorationSY','inspectionNotes','utilitiesConflicts','safetyTraffic','issuesNotes',
+      'inspBore','inspTrench','inspConduit','inspStructures','inspRestoration','inspTraffic'
+    ];
+
+    const weatherEls = {
+      summary: document.getElementById('weatherSummary'),
+      temp: document.getElementById('weatherTemp'),
+      wind: document.getElementById('weatherWind'),
+      time: document.getElementById('weatherTime')
+    };
+
+    const statusMsg = document.getElementById('statusMsg');
+    const validationMsg = document.getElementById('validationMsg');
+    const photoInput = document.getElementById('photoInput');
+    const photoPreview = document.getElementById('photoPreview');
+    const previewBox = document.getElementById('previewBox');
+
+    let uploadedPhotos = [];
+    let weatherData = null;
+
+    document.getElementById('reportDate').value = new Date().toISOString().slice(0, 10);
+
+    function setStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.className = isError ? 'status error' : 'status';
+    }
+
+    function weatherCodeToText(code) {
+      const map = {
+        0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast',
+        45: 'Fog', 48: 'Depositing rime fog', 51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
+        56: 'Light freezing drizzle', 57: 'Dense freezing drizzle',
+        61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain',
+        66: 'Light freezing rain', 67: 'Heavy freezing rain',
+        71: 'Slight snow', 73: 'Moderate snow', 75: 'Heavy snow',
+        77: 'Snow grains', 80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+        85: 'Slight snow showers', 86: 'Heavy snow showers',
+        95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail'
+      };
+      return map[code] || `Code ${code}`;
+    }
+
+    function getFormData() {
+      const data = {};
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        data[id] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      data.weather = weatherData;
+      data.photos = uploadedPhotos.map(p => ({ name: p.name, type: p.type }));
+      return data;
+    }
+
+    function applyData(data) {
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || data[id] === undefined) return;
+        if (el.type === 'checkbox') el.checked = !!data[id];
+        else el.value = data[id];
+      });
+
+      if (data.weather) {
+        weatherData = data.weather;
+        renderWeather();
+      }
+    }
+
+    function renderWeather() {
+      if (!weatherData) {
+        weatherEls.summary.textContent = 'Not loaded';
+        weatherEls.temp.textContent = '--';
+        weatherEls.wind.textContent = '--';
+        weatherEls.time.textContent = '--';
+        return;
+      }
+      weatherEls.summary.textContent = weatherData.summary || 'Unknown';
+      weatherEls.temp.textContent = weatherData.temperatureF != null ? `${weatherData.temperatureF} °F` : '--';
+      weatherEls.wind.textContent = weatherData.windMPH != null ? `${weatherData.windMPH} mph` : '--';
+      weatherEls.time.textContent = weatherData.time || '--';
+    }
+
+    async function getLocationAndWeather() {
+      if (!navigator.geolocation) {
+        setStatus('Geolocation is not supported on this device.', true);
+        return;
+      }
+
+      setStatus('Getting location...');
+
+      navigator.geolocation.getCurrentPosition(async position => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        document.getElementById('lat').value = lat.toFixed(6);
+        document.getElementById('lon').value = lon.toFixed(6);
+        setStatus('Location found. Pulling weather...');
+
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Weather request failed');
+          const json = await res.json();
+          const current = json.current || {};
+          weatherData = {
+            summary: weatherCodeToText(current.weather_code),
+            temperatureF: current.temperature_2m,
+            windMPH: current.wind_speed_10m,
+            time: current.time
+          };
+          renderWeather();
+          setStatus('Location and weather updated.');
+        } catch (err) {
+          setStatus('Location saved, but weather could not be loaded. Your browser may be blocking the weather request.', true);
+        }
+      }, error => {
+        setStatus(`Location error: ${error.message}`, true);
+      }, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000
+      });
+    }
+
+    function buildPreview() {
+      const d = getFormData();
+      const inspected = [];
+      if (d.inspBore) inspected.push('Bore operations');
+      if (d.inspTrench) inspected.push('Trenching');
+      if (d.inspConduit) inspected.push('Conduit');
+      if (d.inspStructures) inspected.push('Structures');
+      if (d.inspRestoration) inspected.push('Restoration');
+      if (d.inspTraffic) inspected.push('Traffic control');
+
+      const text =
+`DAILY REPORT - ${d.projectName || 'Project'} - SEGMENT ${d.segment || ''}
+
+Date: ${d.reportDate || ''}
+Inspector: ${d.inspector || ''}
+Work Limits / Stations / Location: ${d.workLimits || ''}
+Contractor Crew / Subs: ${d.crew || ''}
+Equipment on Site: ${d.equipment || ''}
+Latitude: ${d.lat || ''}
+Longitude: ${d.lon || ''}
+
+WEATHER
+Conditions: ${weatherData?.summary || ''}
+Temperature: ${weatherData?.temperatureF ?? ''} °F
+Wind: ${weatherData?.windMPH ?? ''} mph
+Observed Time: ${weatherData?.time || ''}
+
+WORK PERFORMED
+${d.workPerformed || ''}
+
+QUANTITIES INSTALLED
+Conduit: ${d.conduitLF || 0} LF
+Directional Bore: ${d.boreLF || 0} LF
+Handholes / Vaults: ${d.handholesEA || 0} EA
+Restoration: ${d.restorationSY || 0} SY
+
+INSPECTED TODAY
+${inspected.length ? inspected.join(', ') : 'None marked'}
+
+INSPECTION NOTES
+${d.inspectionNotes || ''}
+
+UTILITIES / CONFLICTS
+${d.utilitiesConflicts || ''}
+
+SAFETY / TRAFFIC CONTROL
+${d.safetyTraffic || ''}
+
+ISSUES / NOTES
+${d.issuesNotes || ''}
+
+PHOTOS
+${uploadedPhotos.length ? uploadedPhotos.map(p => p.name).join('\n') : 'No photos attached'}
+`;
+
+      previewBox.textContent = text;
+      validationMsg.textContent = 'Preview built.';
+      return text;
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveDraft() {
+      const data = getFormData();
+      localStorage.setItem('middleMileDailyReportDraft', JSON.stringify(data));
+      setStatus('Draft saved to this browser.');
+    }
+
+    function loadDraft() {
+      const raw = localStorage.getItem('middleMileDailyReportDraft');
+      if (!raw) {
+        setStatus('No saved draft found in this browser.', true);
+        return;
+      }
+      try {
+        applyData(JSON.parse(raw));
+        setStatus('Draft loaded.');
+      } catch {
+        setStatus('Saved draft could not be read.', true);
+      }
+    }
+
+    function clearForm() {
+      document.getElementById('reportForm').reset();
+      document.getElementById('reportDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('segment').value = 'D1';
+      document.getElementById('projectName').value = 'Middle Mile';
+      document.getElementById('lat').value = '';
+      document.getElementById('lon').value = '';
+      uploadedPhotos = [];
+      weatherData = null;
+      photoPreview.innerHTML = '';
+      renderWeather();
+      previewBox.textContent = 'No preview yet.';
+      validationMsg.textContent = '';
+      setStatus('Form cleared.');
+    }
+
+    photoInput.addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      uploadedPhotos = files;
+      photoPreview.innerHTML = '';
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const div = document.createElement('div');
+          div.className = 'photo';
+          div.innerHTML = `<img src="${ev.target.result}" alt="${file.name}"><div class="name">${file.name}</div>`;
+          photoPreview.appendChild(div);
+        };
+        reader.readAsDataURL(file);
+      });
+      setStatus(`${files.length} photo(s) added.`);
+    });
+
+    document.getElementById('getLocationBtn').addEventListener('click', getLocationAndWeather);
+    document.getElementById('previewBtn').addEventListener('click', buildPreview);
+    document.getElementById('saveLocalBtn').addEventListener('click', saveDraft);
+    document.getElementById('loadLocalBtn').addEventListener('click', loadDraft);
+    document.getElementById('clearBtn').addEventListener('click', clearForm);
+
+    document.getElementById('jsonBtn').addEventListener('click', () => {
+      const data = JSON.stringify(getFormData(), null, 2);
+      downloadFile('middle-mile-daily-report.json', data, 'application/json');
+      setStatus('JSON downloaded.');
+    });
+
+    document.getElementById('txtBtn').addEventListener('click', () => {
+      const text = buildPreview();
+      const date = document.getElementById('reportDate').value || 'report';
+      downloadFile(`daily-report-${date}.txt`, text, 'text/plain');
+      setStatus('Text report downloaded.');
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      buildPreview();
+      window.print();
+    });
+
+    renderWeather();
+  </script>
+</body>
+</html>
